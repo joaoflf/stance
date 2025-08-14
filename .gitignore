@@ -38,7 +38,7 @@ data/
 tmp/
 
 # Build artifacts
-stance
+/stance
 dist/
 
 # Log files

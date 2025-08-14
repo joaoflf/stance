@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stance - Olympic Lifting Analysis</title>
+</head>
+<body>
+    <header>
+        <h1>Stance</h1>
+        <p>Olympic Weightlifting Form Analysis</p>
+    </header>
+    
+    <main>
+        <section>
+            <h2>Upload Your Lift</h2>
+            <p>Upload a video of your Olympic lift for AI-powered form analysis and coaching feedback.</p>
+            
+            <form action="/upload" method="post" enctype="multipart/form-data">
+                <input type="file" name="video" accept="video/*" required>
+                <button type="submit">Analyze Lift</button>
+            </form>
+        </section>
+        
+        <section>
+            <h2>How it works</h2>
+            <ol>
+                <li>Upload your lifting video</li>
+                <li>Our AI analyzes your form and technique</li>
+                <li>Get personalized coaching feedback</li>
+            </ol>
+        </section>
+    </main>
+    
+    <footer>
+        <p>&copy; 2025 Stance - Built with Go + HTMX</p>
+    </footer>
+</body>
+</html>
