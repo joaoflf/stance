@@ -4,8 +4,10 @@ import (
 	"fmt"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	"github.com/joho/godotenv"
 	"html/template"
 	"net/http"
+	"os"
 )
 
 var templates *template.Template
@@ -15,13 +17,23 @@ func init() {
 }
 
 func main() {
+	if err := godotenv.Load(); err != nil {
+		fmt.Printf("No .env file found: %v", err)
+	}
+
 	r := chi.NewRouter()
-	r.Use(middleware.Logger)
+	r.Use(middleware.RequestID, middleware.Logger, middleware.Recoverer)
 
 	r.Get("/", homeHandler)
+	r.Get("/healthz", healthHandler)
 
-	fmt.Println("Server starting on :8080")
-	if err := http.ListenAndServe(":8080", r); err != nil {
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	fmt.Printf("Server starting on :%s\n", port)
+	if err := http.ListenAndServe(":"+port, r); err != nil {
 		fmt.Printf("Server failed: %v\n", err)
 	}
 }
@@ -33,4 +45,9 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+}
+
+func healthHandler(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Write([]byte("ok"))
 }
