@@ -50,6 +50,7 @@ func main() {
 	fmt.Printf("Server starting on :%s\n", port)
 	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		fmt.Printf("Server failed: %v\n", err)
+		close(idleConnsClosed)
 	}
 	<-idleConnsClosed
 }
