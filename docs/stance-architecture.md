@@ -6,7 +6,7 @@ This is the trimmed, focused MVP plan. Frontend is server-side rendered (SSR) wi
 
 - Client: Server-rendered HTML + HTMX for progressive enhancement
   - HTMX (recommended): forms + hx-post/hx-get for partial updates
-- Backend: Go (net/http + chi), layered
+- Backend: Go (net/http standard library), layered
   - HTTP handlers (transport)
   - Services (business logic)
   - Storage (SQLite)
@@ -113,7 +113,7 @@ LocalStorage + headers
 
 ## Dependencies
 
-- Router: github.com/go-chi/chi/v5
+- Router: net/http ServeMux (no external router)
 - Templates: html/template
 - DB: modernc.org/sqlite (or mattn/go-sqlite3 if CGO is fine)
 - Migrations: goose
@@ -123,7 +123,7 @@ LocalStorage + headers
 
 ## Implementation steps
 
-1) Bootstrap project (Go module, chi, logging, config)
+1) Bootstrap project (Go module, basic ServeMux, logging, config)
 2) DB migrations and storage methods
    - CreateLift, GetLift, ListLifts, UpdateLiftStatus, SaveAnalysis
 3) File storage layout under DATA_DIR

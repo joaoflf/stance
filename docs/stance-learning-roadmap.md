@@ -11,7 +11,7 @@ A phase-by-phase guide to building Stance while learning Go fundamentals. Each p
 - [ ] You can render a template with dynamic data and explain auto-escaping
 
 **Spot checks:**
-- What is the difference between net/http and a router like chi?
+- Explain how net/http ServeMux routes requests (pattern matching rules).
 - How does html/template prevent XSS by default?
 
 **Reading:**
@@ -40,7 +40,7 @@ A phase-by-phase guide to building Stance while learning Go fundamentals. Each p
 **Reading:**
 - [http.Server and Shutdown](https://pkg.go.dev/net/http#Server.Shutdown)
 - [context basics](https://pkg.go.dev/context)
-- [chi router intro](https://github.com/go-chi/chi#router)
+- (Optional) Read on why minimal routing often suffices (search: Go ServeMux best practices)
 - [Project layout overview (skim)](https://github.com/golang-standards/project-layout)
 
 ---
@@ -68,7 +68,7 @@ A phase-by-phase guide to building Stance while learning Go fundamentals. Each p
 **Goal:** Robust routing with middleware and request context.
 
 **Definition of Done:**
-- [ ] chi middleware stack includes request ID, logger, recoverer, timeout
+- [ ] Middleware: custom handlers (request ID, logger, recoverer, timeout) built with net/http
 - [ ] Subrouters organized (e.g., `/api`, `/web`) and testable
 - [ ] Values can be placed into and retrieved from request context
 
@@ -77,7 +77,7 @@ A phase-by-phase guide to building Stance while learning Go fundamentals. Each p
 - How to add and read a request-scoped value safely?
 
 **Reading:**
-- [chi middlewares](https://github.com/go-chi/chi#middlewares)
+- Patterns for wrapping http.Handler for middleware (chain manually)
 - [Request context patterns](https://go.dev/blog/context)
 
 ---
