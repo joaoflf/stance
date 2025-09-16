@@ -41,5 +41,9 @@ tmp/
 /stance
 dist/
 
+# Node.js dependencies and build output
+node_modules/
+web/static/output.css
+
 # Log files
 *.log

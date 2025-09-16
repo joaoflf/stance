@@ -1,53 +1,55 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"fmt"
-	"github.com/go-chi/chi/v5"
-	"github.com/go-chi/chi/v5/middleware"
-	"github.com/joho/godotenv"
 	"html/template"
 	"net/http"
 	"os"
+	"os/signal"
+	"time"
+
+	internalHttp "github.com/joaoflf/stance/internal/http"
+
+	"github.com/joho/godotenv"
 )
 
-var templates *template.Template
-
-func init() {
-	templates = template.Must(template.ParseGlob("internal/views/*.html"))
-}
-
 func main() {
+
 	if err := godotenv.Load(); err != nil {
-		fmt.Printf("No .env file found: %v", err)
+		fmt.Printf("No .env file found: %v\n", err)
 	}
 
-	r := chi.NewRouter()
-	r.Use(middleware.RequestID, middleware.Logger, middleware.Recoverer)
-
-	r.Get("/", homeHandler)
-	r.Get("/healthz", healthHandler)
+	templates := template.Must(template.ParseGlob("internal/views/*.tmpl.html"))
+	renderer := internalHttp.NewTemplateRenderer(templates)
+	router := internalHttp.NewRouter(renderer)
 
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
 	}
 
+	server := http.Server{Addr: ":" + port, Handler: router, ReadHeaderTimeout: 10 * time.Second}
+	idleConnsClosed := make(chan struct{})
+
+	go func() {
+		sigint := make(chan os.Signal, 1)
+		signal.Notify(sigint, os.Interrupt)
+		<-sigint
+
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := server.Shutdown(ctx); err != nil {
+			fmt.Printf("Server shutdown error: %v", err)
+		}
+		close(idleConnsClosed)
+
+	}()
+
 	fmt.Printf("Server starting on :%s\n", port)
-	if err := http.ListenAndServe(":"+port, r); err != nil {
+	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		fmt.Printf("Server failed: %v\n", err)
 	}
-}
-
-func homeHandler(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-
-	if err := templates.ExecuteTemplate(w, "index.html", nil); err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-}
-
-func healthHandler(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	w.Write([]byte("ok"))
+	<-idleConnsClosed
 }

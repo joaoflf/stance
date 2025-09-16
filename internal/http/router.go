@@ -1,0 +1,18 @@
+package http
+
+import (
+	"net/http"
+)
+
+func NewRouter(renderer Renderer) *http.ServeMux {
+	r := http.NewServeMux()
+
+	// Serve static files
+	r.Handle("/static/*", http.StripPrefix("/static/", http.FileServer(http.Dir("web/static"))))
+
+	homeHandler := HomeHandler{R: renderer}
+	r.HandleFunc("/", homeHandler.Show)
+	r.HandleFunc("/health", healthHandler)
+
+	return r
+}
