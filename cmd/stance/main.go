@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"html/template"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -21,8 +22,10 @@ func main() {
 		fmt.Printf("No .env file found: %v\n", err)
 	}
 
+	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
+
 	templates := template.Must(template.ParseGlob("internal/views/*.tmpl.html"))
-	renderer := internalHttp.NewTemplateRenderer(templates)
+	renderer := internalHttp.NewTemplateRenderer(templates, logger)
 	router := internalHttp.NewRouter(renderer)
 
 	port := os.Getenv("PORT")
@@ -41,15 +44,15 @@ func main() {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		if err := server.Shutdown(ctx); err != nil {
-			fmt.Printf("Server shutdown error: %v", err)
+			logger.Error("Server shutdown error", "error", err)
 		}
 		close(idleConnsClosed)
 
 	}()
 
-	fmt.Printf("Server starting on :%s\n", port)
+	logger.Info("Server starting", "port", port)
 	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-		fmt.Printf("Server failed: %v\n", err)
+		logger.Error("Server failed", "error", err)
 		close(idleConnsClosed)
 	}
 	<-idleConnsClosed

@@ -8,7 +8,7 @@ func NewRouter(renderer Renderer) *http.ServeMux {
 	r := http.NewServeMux()
 
 	// Serve static files
-	r.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("web/static"))))
+	r.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("web/static"))))
 
 	homeHandler := HomeHandler{R: renderer}
 	r.HandleFunc("GET /", homeHandler.Show)

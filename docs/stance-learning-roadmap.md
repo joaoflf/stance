@@ -252,3 +252,75 @@ A phase-by-phase guide to building Stance while learning Go fundamentals. Each p
 ---
 
 Remember: This is plan mode. No coding until you've read and understood each phase's requirements. Focus on comprehension over speed.
+
+## Phase 2 — Extended (Product-Aligned MVP Flow Plan)
+
+Goal: Stub the full user journey (Settings → New Lift → Lift Detail with simulated status + report) using templates + HTMX and an in-memory store. No DB, ffmpeg, or LLM yet.
+
+Definition of Done (Extended):
+- Base layout with navigation (Home, New Lift, Lifts, Settings)
+- Pages: home, settings, lifts list, new lift form, lift show (status region + report placeholder)
+- Partials: status fragment, report fragment (no <html> wrapper)
+- In-memory lift store: map[id]*Lift { ID, Type, Weight, Status, CreatedAt }
+- New lift POST: creates lift (status=queued) and launches goroutine to simulate queued → processing → done
+- Polling: HTMX div on lift show with hx-get "/lifts/{id}/status" hx-trigger="load, every 3s" hx-swap="outerHTML"
+- Report swap: when status=done, /lifts/{id}/status returns report fragment (or redirects HTMX to fetch /lifts/{id}/report)
+- Settings page: saves API key ONLY to localStorage (never sent during Phase 2)
+- Error injection toggle (e.g. query param) demonstrates safe 500 handling without leaking internals
+- No panics under rapid refresh or overlapping polls
+
+Study & Reading Sequence (Before Coding):
+1. Go net/http basics (handlers, ServeMux patterns, Server.Shutdown)
+2. html/template actions, blocks, escaping
+3. HTMX core attributes: hx-get, hx-post, hx-target, hx-swap, hx-trigger
+4. In-memory state & goroutines (basic synchronization concept; keep writes simple to avoid races now)
+5. Progressive enhancement: page still readable without JS
+
+Spot Checks (You Should Answer):
+- Why partial responses must exclude full <html> layout
+- Difference between hx-swap="innerHTML" vs "outerHTML"
+- How graceful shutdown affects an active polling request
+- Why API key remains client-side now (privacy & scope containment)
+- How you'd later replace in-memory store with SQLite without changing handler signatures
+
+Template / Fragment Structure:
+- base.tmpl.html: defines shell + blocks (title, content, maybe nav)
+- home.tmpl.html: overrides title/content blocks
+- settings.tmpl.html: form + inline JS writing localStorage.setItem("llm_key", value)
+- lift_new.tmpl.html: multipart form (Phase 2 may ignore actual file persistence)
+- lifts_list.tmpl.html: iterates over in-memory lifts slice
+- lift_show.tmpl.html: scaffold + status container with polling div
+- partials/status.tmpl.html: status card fragment
+- partials/report.tmpl.html: placeholder analysis (static sample positions)
+
+HTTP Endpoints (Phase 2 Scope):
+- GET / (home)
+- GET /settings
+- GET /lifts
+- GET /lifts/new
+- POST /lifts (creates lift; ignores file content for now or discards it)
+- GET /lifts/{id}
+- GET /lifts/{id}/status (fragment)
+- GET /lifts/{id}/report (fragment, optional if not inlined via status handler)
+
+Data Model (Temporary In-Memory):
+- type Lift struct { ID string; Type string; WeightKG int; Status string; CreatedAt time.Time }
+- Status progression via goroutine + time.Sleep; minimal locking or single-thread mutate in handler + goroutine (avoid complexity now)
+
+Deferred Until Later Phases:
+- Actual video file persistence & validation (Phase 5)
+- Frame extraction (Phase 6)
+- LLM client integration (Phase 8)
+- SQLite storage & migrations (Phase 4)
+
+Future Replacement Points:
+- In-memory map → storage interface consumed by handlers (LiftService)
+- Simulated status updates → worker/queue (Phase 7)
+- Placeholder report → real JSON-driven rendering post LLM call
+
+Readiness Gates Before Coding:
+- Can explain what each new endpoint returns (full page vs partial)
+- Can sketch the status polling HTML snippet verbally
+- Can state where real analysis logic will slot in later (service layer after video saved)
+
+If any gate is unclear: revisit reading list before implementing.
