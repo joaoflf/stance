@@ -4,7 +4,7 @@ import (
 	"net/http"
 )
 
-func NewRouter(renderer Renderer) *http.ServeMux {
+func NewRouter(renderer *TemplateRenderer) *http.ServeMux {
 	r := http.NewServeMux()
 
 	// Serve static files

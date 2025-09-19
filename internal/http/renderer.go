@@ -6,10 +6,6 @@ import (
 	"net/http"
 )
 
-type Renderer interface {
-	Render(w http.ResponseWriter, name string, data any) error
-}
-
 type TemplateRenderer struct {
 	templates *template.Template
 	logger    *slog.Logger

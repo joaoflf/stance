@@ -258,8 +258,8 @@ Remember: This is plan mode. No coding until you've read and understood each pha
 Goal: Stub the full user journey (Settings → New Lift → Lift Detail with simulated status + report) using templates + HTMX and an in-memory store. No DB, ffmpeg, or LLM yet.
 
 Definition of Done (Extended):
-- Base layout with navigation (Home, New Lift, Lifts, Settings)
-- Pages: home, settings, lifts list, new lift form, lift show (status region + report placeholder)
+- Base layout with navigation (Home/Lifts, New Lift, Settings)
+- Pages: home (lifts list), settings, new lift form, lift show (status region + report placeholder)
 - Partials: status fragment, report fragment (no <html> wrapper)
 - In-memory lift store: map[id]*Lift { ID, Type, Weight, Status, CreatedAt }
 - New lift POST: creates lift (status=queued) and launches goroutine to simulate queued → processing → done
@@ -285,18 +285,16 @@ Spot Checks (You Should Answer):
 
 Template / Fragment Structure:
 - base.tmpl.html: defines shell + blocks (title, content, maybe nav)
-- home.tmpl.html: overrides title/content blocks
+- home.tmpl.html: overrides title/content blocks (lifts list)
 - settings.tmpl.html: form + inline JS writing localStorage.setItem("llm_key", value)
 - lift_new.tmpl.html: multipart form (Phase 2 may ignore actual file persistence)
-- lifts_list.tmpl.html: iterates over in-memory lifts slice
 - lift_show.tmpl.html: scaffold + status container with polling div
 - partials/status.tmpl.html: status card fragment
 - partials/report.tmpl.html: placeholder analysis (static sample positions)
 
 HTTP Endpoints (Phase 2 Scope):
-- GET / (home)
+- GET / (home/lifts list)
 - GET /settings
-- GET /lifts
 - GET /lifts/new
 - POST /lifts (creates lift; ignores file content for now or discards it)
 - GET /lifts/{id}

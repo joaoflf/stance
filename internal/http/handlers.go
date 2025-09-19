@@ -5,7 +5,7 @@ import (
 )
 
 type HomeHandler struct {
-	R Renderer
+	R *TemplateRenderer
 }
 
 func (h *HomeHandler) Show(w http.ResponseWriter, r *http.Request) {
