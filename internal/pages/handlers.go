@@ -9,9 +9,10 @@ import (
 func HomeHandler(lifts *models.LiftModel, Logger *slog.Logger, renderer PageRenderer) http.HandlerFunc {
 
 	return func(w http.ResponseWriter, r *http.Request) {
-		lifts, err := lifts.GetLatest()
+		lifts, err := lifts.GetLatest(20)
 		if err != nil {
 			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+			Logger.Error(err.Error())
 		}
 		renderer.Render(w, "base", lifts)
 	}

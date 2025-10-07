@@ -1,6 +1,8 @@
 package models
 
 import (
+	"database/sql"
+	_ "github.com/mattn/go-sqlite3"
 	"time"
 )
 
@@ -20,42 +22,39 @@ const (
 	FrontSquat = "Front Squat"
 )
 
-type LiftModel struct{}
+type LiftModel struct {
+	DB *sql.DB
+}
 
-func (liftModel *LiftModel) GetLatest() ([]Lift, error) {
+func (liftModel *LiftModel) GetLatest(size int) ([]Lift, error) {
+	stmt := `SELECT id, created_at, lift_type, weight, reps
+			FROM lifts 
+			ORDER BY created_at DESC 
+			LIMIT ?;`
 
-	return []Lift{
-		// Today
-		{Id: "1", CreatedAt: time.Now().Add(-2 * time.Hour), LiftType: Snatch, Weight: 62.5, Reps: 1},
-		{Id: "2", CreatedAt: time.Now().Add(-1 * time.Hour), LiftType: CleanJerk, Weight: 82.5, Reps: 1},
-		{Id: "3", CreatedAt: time.Now().Add(-30 * time.Minute), LiftType: FrontSquat, Weight: 95.0, Reps: 3},
+	rows, err := liftModel.DB.Query(stmt, size)
+	if err != nil {
+		return nil, err
+	}
 
-		// Yesterday
-		{Id: "4", CreatedAt: time.Now().Add(-1*24*time.Hour - 6*time.Hour), LiftType: Snatch, Weight: 60.0, Reps: 1},
-		{Id: "5", CreatedAt: time.Now().Add(-1*24*time.Hour - 5*time.Hour), LiftType: Snatch, Weight: 65.0, Reps: 1},
-		{Id: "6", CreatedAt: time.Now().Add(-1*24*time.Hour - 4*time.Hour), LiftType: Clean, Weight: 75.0, Reps: 1},
-		{Id: "7", CreatedAt: time.Now().Add(-1*24*time.Hour - 3*time.Hour), LiftType: Deadlift, Weight: 125.0, Reps: 5},
+	defer rows.Close()
 
-		// 2 days ago - single lift
-		{Id: "8", CreatedAt: time.Now().Add(-2 * 24 * time.Hour), LiftType: CleanJerk, Weight: 80.0, Reps: 1},
+	var lifts []Lift
 
-		// 3 days ago
-		{Id: "9", CreatedAt: time.Now().Add(-3*24*time.Hour - 2*time.Hour), LiftType: Snatch, Weight: 67.5, Reps: 1},
-		{Id: "10", CreatedAt: time.Now().Add(-3*24*time.Hour - 1*time.Hour), LiftType: Clean, Weight: 77.5, Reps: 1},
-		{Id: "11", CreatedAt: time.Now().Add(-3*24*time.Hour - 30*time.Minute), LiftType: CleanJerk, Weight: 85.0, Reps: 1},
+	for rows.Next() {
+		var l Lift
 
-		// 4 days ago - single lift
-		{Id: "12", CreatedAt: time.Now().Add(-4 * 24 * time.Hour), LiftType: Deadlift, Weight: 130.0, Reps: 3},
+		err = rows.Scan(&l.Id, &l.CreatedAt, &l.LiftType, &l.Weight, &l.Reps)
+		if err != nil {
+			return nil, err
+		}
 
-		// 5 days ago
-		{Id: "13", CreatedAt: time.Now().Add(-5*24*time.Hour - 3*time.Hour), LiftType: Snatch, Weight: 65.0, Reps: 1},
-		{Id: "14", CreatedAt: time.Now().Add(-5*24*time.Hour - 1*time.Hour), LiftType: FrontSquat, Weight: 85.0, Reps: 5},
+		lifts = append(lifts, l)
+	}
 
-		// 6 days ago - single lift
-		{Id: "15", CreatedAt: time.Now().Add(-6*24*time.Hour - 2*time.Hour), LiftType: Clean, Weight: 72.5, Reps: 1},
+	if err = rows.Err(); err != nil {
+		return nil, err
+	}
 
-		// 7 days ago - single lift
-		{Id: "16", CreatedAt: time.Now().Add(-7 * 24 * time.Hour), LiftType: Snatch, Weight: 70.0, Reps: 1},
-	}, nil
-
+	return lifts, nil
 }
