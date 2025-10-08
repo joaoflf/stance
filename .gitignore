@@ -1,3 +1,4 @@
+videos/
 # Binaries for programs and plugins
 *.exe
 *.exe~
@@ -33,6 +34,9 @@ Thumbs.db
 
 # Data directory
 data/
+
+# LocalStack data
+localstack-data/
 
 # Temporary files
 tmp/
